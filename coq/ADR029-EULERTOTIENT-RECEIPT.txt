@@ -13,12 +13,16 @@ File: EulerTotient.v, 416 lines, 25 lemmas + 3 definitions
   (comment only; proof content unchanged), and CheckAxEulerTotient.v
   gained the same header line (sha256 3aee0680e92e132e0db24ac90d659e0fb79a85d1e08d4bf59cf77436cc3d1ca2).
   The .v hashes above are the post-header bytes (pre-header: sha256
-  1e7908dc..., SHA3-512 34f89b12...). The .vo hashes above are from the
-  pre-header build. coqc re-run is PENDING: coqc/coqchk are unavailable
-  on this host after the 2026-12-03 VM replacement. Re-run coqc + coqchk
-  on a Coq 8.18.0 host before treating this receipt as covering the new
-  bytes; the verification below covers the pre-header bytes, which differ
-  from the pushed bytes by one comment line only.
+  1e7908dc..., SHA3-512 34f89b12...).
+  RE-VERIFIED 2026-12-03 ~10:42 PST (this chat): coqc 8.18.0 exit 0 on
+  the post-header bytes; coqchk exit 0, "Modules were successfully
+  checked"; Print Assumptions 27/27 "Closed under the global context";
+  l0_gate.pl ADMIT, exit 0. The fresh .vo SHA3-512 is byte-identical to
+  the pre-header build's (comment-only change does not alter compiled
+  terms), so the .vo hashes above stand. Log:
+  ~/workspace/.scratch/fermat-expansion/reverify-headed.log (script
+  reverify-headed.sh). The PENDING note is resolved; this receipt now
+  covers the pushed bytes.
 
 Verification (all measured, Coq 8.18.0):
   coqc EulerTotient.v: exit 0
