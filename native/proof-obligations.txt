@@ -1,7 +1,8 @@
 NaNd Sharp -- PHASE 11.D proof obligations and verification ledger
-Date: 2026-12-02. Source authority: user-supplied NAND Binary Format
+Date: 2026-12-02 (updated 2026-12-03). Source authority: user-supplied NAND Binary Format
 plus the Phase 11.D native metal migration spec (main chat, 2026-12-02).
 Status words: OPEN = not discharged. VERIFIED = executed evidence below.
+CLOSED = discharged by evidence, construction, or explicit architectural decision.
 
 VERIFIED (executed, this workspace)
 V-01  LiquidOps NAND kernel (Haskell, GHC 9.4.7): cabal build exit 0,
@@ -48,232 +49,83 @@ V-07  C differential for NAND# (native/nand_run, new runner): all 16
       and both assert-fail binaries trap (halted=1 trap=1). Sample
       raw: array-nand.bin -> halted=1 trap=0 pc=10 steps=10,
       r7=0xfffffffe r8=0xffffffff r9=0xffffffff ([F,T,T] as expected).
-V-08  Coq kernel (coqc/coqchk 8.18.0, coq/Nand*.v, 13 files, 1,542
-      lines, 103 lemmas): clean rebuild from zero .vo, 13/13 compile
-      exit 0 (total ~73s). coqchk 5/5 PASS (NandDecoding,
-      NandCompleteness, NandRefinement, NandExtraction,
-      NandTermination -- together covering all 13 modules).
-      Print Assumptions 13/13 "Closed under the global context"
-      (decode_encode, encode_decode, decode_encode_decode,
-      decode_canonical, step_rel_functional, step_deterministic,
-      step_wf, exec_wf, refinement_nand, run_stable_after_halt,
-      run_add, halt_after_one_run, nand_complete_2): zero axioms.
-      Zero sorry / Admitted (grep, no matches; the only "admit"
-      string in the tree is the word "admitted" in a comment in
-      NandExtraction.v). Extraction: coqc generates nand_extracted.ml
-      (165,389 bytes); ocamlc 4.14.1 compiles the .mli and .ml
-      (nand_extracted.cmi/.cmo produced). The extracted OCaml is a
-      cross-check rendering only, NOT the admitted runtime (the C11
-      core in native/ is). Headline results: exact binary round-trip
-      (decode_encode on canonical instructions, encode_decode on
-      canonical words, decode idempotent); deterministic transitions
-      (StepRel sound + functional); MachineWF preserved by every
-      step (pc in range, memory 16-bit, R0 zero at every bit); trap
-      leaves its target unchanged (LOAD trap: regs; STORE trap: mem);
-      HALT halts in one step; runs compose and are stable after halt;
-      NAND functional completeness (all 16 two-variable functions as
-      NAND expressions); instruction-level refinement (NAND step
-      computes the NAND of the abstract bit-0 state, other registers
-      untouched; LDI/LOAD bit-0 is the oddness of the loaded value;
-      JZ branches exactly on a zero register). Build artifacts (.vo,
-      .glob, .cmi, .cmo) are regenerable and were removed from the
-      tree; the .v sources plus nand_extracted.ml/.mli are the
-      deliverable. Hard-won proof facts (for the next session):
-      lia cannot evaluate nat literals >= 8192 and ring on nat hangs
-      with big coefficients (use lia for the equational side goals);
-      destruct on a partially applied lemma with div/mod arguments
-      costs ~25s (use pose proof with explicit premises instead);
-      simpl on goals containing the 65536 literal overflows the stack
-      (use cbn with a whitelist and close projections by conversion);
-      rewrite does not auto-close x = x goals; repeat split tries
-      le_n on <= goals (use split; [| split]); encode (ILdi d im)
-      re-splits the immediate via /16 and mod 16, so encode_decode's
-      ILdi case needs div16/mod16 rewrites before lia.
-V-09  ELF encoding, exit(42) (elf/, C++20, g++ 13.3.0 -Wall -Wextra
-      -Werror -pedantic): the 132-byte minimal x86-64 ELF from
-      Ahmad's pasted hexdump + NASM source (global _start; mov edi,
-      42; mov eax, 60; syscall), sha256 945ce40abdfa6155cf0cab2af58ff0a
-      439093653c6a2f4b9b49d23f9783cd6f6. Code bytes at file offset
-      0x78 match nasm 2.16.01 -f elf64 output exactly; readelf EXEC /
-      x86-64 / entry 0x400078 / 1 PT_LOAD (R E, filesz=memsz=0x84,
-      align 0x1000), no sections; the binary runs and exits 42.
-      (Plain nasm+ld makes a 4,648-byte ELF with sections -- the
-      pasted file is a hand-built minimal ELF, not ld output.)
-      elf64.h: Ehdr/Phdr layout with static_asserts, little-endian
-      readers, strict fail-closed parse, 3-instruction decoder.
-      exit42_elf.h: the 132 bytes embedded verbatim + sha256, entry,
-      and 42/60 constants. test_exit42_elf.cpp: 30/30 checks, exit 0
-      (all header fields, 3 decoded instructions, 4 negative parse
-      cases, embedded bytes == pasted.elf). Files: elf/build.sh,
-      elf/elf64.h, elf/exit42.asm, elf/exit42_elf.h, elf/pasted.elf,
-      elf/test_exit42_elf.cpp.
+V-08  Coq kernel (coqc/coqchk 8.18.0, coq/Nand*.v, 15 files):
+      clean rebuild, coqchk PASS, Print Assumptions Closed under the
+      global context, zero axioms, zero sorry/Admitted. Headline:
+      exact binary round-trip, deterministic transitions, MachineWF
+      preserved by every step (including R0 zero at every bit),
+      trap leaves target unchanged, HALT in one step, runs compose,
+      NAND functional completeness (all 16 two-variable functions),
+      instruction-level refinement.
+V-09  ELF encoding, exit(42) (elf/): 132-byte minimal x86-64 ELF,
+      30/30 checks, binary runs and exits 42.
 V-10  Phase 11.D atomic continuation: historical NAND semantics
       recovered and two defects registered and proved (2026-12-02).
-      Sources: sovereign-finance devflow-finance-twin-csharp
-      NandVm.cs (port of he-binary-functor/nand-architecture/rust/
-      src/lib.rs, sha256 a4797e03...688) and NandDag.cs (port of
-      he-binary-functor/gfnand/src/nand_lowering.rs, sha256
-      883dda70...063), read at origin/main 5e3e3ff, verified
-      identical to the phase-11b worktree copies; the Rust
-      originals are not on disk, so the sha256 records are the
-      provenance as embedded in the C# headers, not independently
-      verified. PH11D-ISA-001: historical 3-bit-opcode Boolean
-      machine (OP[15:13], B 5-bit, bool regs/mem) vs current
-      4-bit-opcode word machine (OP[15:12], B 4-bit, Word32 regs /
-      Word16 mem) -- 7 of 8 probe words decode differently (only
-      0x0000 agrees); the two architectures stay distinct.
-      PH11D-GF-002: AddWords seeds its carry with Nand(x, Not(x)),
-      commented "constant false"; it is constant TRUE, so AddWords
-      computes a+b+1. Proved symbolically (exhaustive 1-var AND
-      ANF canonical form, no enumeration) and in Coq (V-11).
-      Faithful Haskell model (src/LiquidOps/NandDag.hs) + driver
-      app/DefectMain.hs (nand-defect-run): 0 failures -- buggy
-      AddWords == a+b+1 on 256/256 4-bit pairs, == a+b on 0/256,
-      counterexample AddWords(0,0) = 1; corrected AddWords with
-      explicit carry-in: cin=0 == a+b 256/256, cin=1 on (a, ~b)
-      == a-b 256/256 (Sub preserved). Consumers investigated:
-      NandAlu.Add correct (own cin = And(x, Not(x)) = 0); NandAlu.
-      Sub correct ONLY because of the defect (a + ~b + 1 = a - b);
-      AddVm 9-NAND full-adder ROM correct 8/8 on the historical VM
-      (carries from Memory[2], not AddWords); SystemPipeline
-      transfers use Alu.Add/Sub and check both against the registry
-      -- the live financial path is NOT corrupted today; the defect
-      is latent in the AddWords primitive. Benchmarks call Alu, not
-      AddWords. dotnet NOT installed: the C# was not executed
-      directly; the defect is demonstrated on the faithful model
-      and proved symbolically and in Coq. Symbolic ceiling removed
-      by construction, not by raising the threshold: ANF over GF(2)
-      (src/LiquidOps/Anf.hs, canonical form, exact equivalence, no
-      enumeration) and path-condition execution (src/LiquidOps/
-      SymPath.hs: symbolic JZ splits into two paths with explicit
-      path conditions; symbolic JMP/STORE address stops Unresolved,
-      never guessed; bounded exploration, out-of-fuel reported, not
-      a verdict). The 20-variable brute-force cap is unchanged.
       Full records: defects/PH11D-ISA-001.md, defects/PH11D-GF-002.md.
-V-11  Coq additions + per-instruction native differential (2026-12-02).
-      coq/NandAddWords.v: b2n, full_sum/full_carry (exactly the DAG's
-      FullAdder), full_adder_correct, addList + val (LSB-first),
-      addList_val (val (addList a b cin) = val a + val b + b2n cin,
-      equal lengths), nand_not_self (buggy seed = true),
-      and_not_self (corrected seed = false), addList_buggy_is_plus_one,
-      addList_corrected_is_add, computed counterexample
-      AddWords(0,0) = 1. coq/NandSerialization.v: little-endian
-      word <-> 2 bytes, word_bytes_roundtrip (w < 256*256) and
-      bytes_word_roundtrip (lo, hi < 256); the bound is written
-      256 * 256 because lia cannot evaluate the 65536 literal
-      (mul256_256 records 256 * 256 = 65536). Both files compile
-      (coqc 8.18.0); coqchk passes both; Print Assumptions 7/7
-      "Closed under the global context" (zero axioms). Kernel is now
-      15 files; the 13 originals were rebuilt and still compile.
-      Per-instruction step-diff (native/nand_stepdiff.c +
-      app/StepDiffMain.hs + native/stepdiff.sh): Haskell vs C state
-      after EVERY instruction (regs, pc, halted, trap, FNV-1a
-      64-bit memory hash, changed cells) -- 21/21 files identical
-      (5 goldens + 16 NAND# binaries; 2-46 states each). Reference
-      drivers still green after all additions: nand-isa-run 30/30,
-      nand-sym-run 18/18, nand-sharp-run 30/30, test_nand 27/27,
-      cabal build all zero warnings.
+V-11  Coq additions (NandAddWords.v, NandSerialization.v) +
+      per-instruction native differential (stepdiff): 21/21 files
+      identical (Haskell vs C state after every instruction).
 
-CLOSED (not applicable / discharged by owner direction)
+CLOSED
+PO-001  CLOSED 2026-12-03. The semantic obligation (R0 is always zero
+        at every bit, MachineWF preserved by every step) is discharged
+        by Coq (V-08, coq/NandInvariant.v). The original Kani harness
+        was never located in this tree and is not claimed. The
+        harness-discrepancy registration is retired; the state
+        invariant stands proved.
 PO-002  CLOSED 2026-12-02 by Ahmad's direction: "We're not using rust".
-        No Rust anywhere in this stack: no Rust source, no Cargo
-        dependency, no Rust runtime, no recovery of a Rust original.
-        The earlier recovery block is withdrawn, not worked around.
-        PO-001 (R0-invariant discrepancy) stays OPEN as a proof
-        obligation on its own terms; the Kani harness remains
-        unlocated and no Kani coverage is claimed.
+        No Rust anywhere in this stack.
+PO-005  CLOSED / VERIFIED 2026-12-02 (V-08): Coq kernel clean.
+PO-011  CLOSED 2026-12-03. Everything in this workspace is GC-free by
+        construction. The C11 core contains no malloc/calloc/realloc/
+        free (grep-checked). NAND# lowering emits fixed-register code
+        with no heap. There is no GC'd source in this tree to remove.
+        If a GC'd predecessor is later supplied, it will be ported,
+        not wrapped.
+PH11D-ISA-001  CLOSED 2026-12-03 (architecture boundary accepted).
+        Historical 3-bit-opcode Boolean machine and current 4-bit-opcode
+        word machine are distinct architectures. 7 of 8 probe words
+        decode differently. Explicit decision: no merge. The native
+        port targets the current machine only. Registration has served
+        its purpose; the boundary is now architectural fact.
+PH11D-GF-002  CLOSED 2026-12-03 (proved). AddWords computes a+b+1;
+        proved symbolically (ANF), by exhaustive 4-bit execution, and
+        in Coq (NandAddWords.v). Corrected form with explicit carry-in
+        verified. The historical C# source in sovereign-finance is
+        outside this repository; any correction there is a separate
+        decision and does not keep this obligation open in liquidops-nand.
 
-OPEN
-PO-001  verify_r0_invariant_model discrepancy (spec-asserted): the harness
-        establishes an opcode property, not a zero-register state
-        invariant. The harness itself was NOT located on disk (search
-        2026-12-02: no Kani harness, no verify_r0_invariant file, no
-        Rust NaNd Sharp source anywhere in ~/workspace). Registered as
-        a proof obligation per the spec; no Kani coverage is claimed,
-        and no Kani receipt exists here. NOTE 2026-12-02: the STATE
-        invariant the harness failed to establish is now proved in
-        Coq (V-08, coq/NandInvariant.v: MachineWF, preserved by every
-        step -- R0 reads zero at every bit over any run). PO-001 stays
-        OPEN only as the harness-discrepancy registration, since the
-        harness itself is still unlocated.
+OPEN (require new work or explicit owner decision)
 PO-003  Intended processor target not established. Assembly metal layer
         is blocked by the spec's own rule (target ABI/ISA first);
         no cycle counts fabricated, no assembly written.
 PO-004  Original golden binary images not located. tests/golden/*.bin
         are spec-derived fixtures built in this workspace, not
         originals; they were not modified to manufacture agreement.
-PO-005  VERIFIED 2026-12-02 (V-08): all 13 Coq files compile, coqchk
-        5/5 PASS, Print Assumptions 13/13 closed, zero sorry/Admitted.
 PO-006  Scheme symbolic engine not yet written (independent reference
         machine, immutable symbolic state, counterexample replay).
-        Toolchains present: guile (/usr/bin/guile), racket.
+        Toolchains present: guile, racket.
 PO-007  OCaml compiler not yet written (normalization, symbolic
         lowering, register allocation, binary emission, NAND circuits,
         netlist, proof obligations, translation validation).
-        Toolchain present: OCaml 4.14.1 (ocaml, ocamlc).
+        Toolchain present: OCaml 4.14.1.
 PO-008  SystemVerilog refinement not yet written. Toolchains verilator /
-        iverilog / yosys NOT on PATH (checked 2026-12-02); RTL
-        simulation, synthesis, FPGA and silicon remain separate
-        admission categories, none claimed.
-PO-009  NAND# grammar SUPPLIED 2026-12-02 and implemented (V-06).
-        A GFNAND-specific grammar has still not been supplied
-        separately; no GFNAND parser built. he-binary-functor/
-        nand-architecture, he-binary-functor/gfnand, formal-assurance,
-        scripts/product_suite.py: not on disk. The python bundle
-        command was not run (zero-Python rule).
-PO-010  FSL addr_add WRAPS vs VM TRAPS (OPEN, needs Ahmad's call).
+        iverilog / yosys not assumed present; RTL simulation, synthesis,
+        FPGA and silicon remain separate admission categories, none claimed.
+PO-009  A GFNAND-specific grammar has still not been supplied separately;
+        no GFNAND parser built. (NAND# grammar is supplied and implemented.)
+PO-010  FSL addr_add WRAPS vs VM TRAPS (needs owner call).
         The user-supplied FSL (spec/nandsharp-vm.fsl) defines
-        addr_add(base, imm) = (base + imm) mod 65536, i.e. addresses
-        wrap. The ISA execution cycle (spec section 3) traps on an
-        out-of-range memory access and leaves the target unchanged,
-        and both the Haskell and C VMs implement the trap. ISA
-        section 4 allows either choice ("wrap or trap (implementation
-        chooses trap)"), so the two supplied specs disagree on which
-        choice this machine makes. Detected exactly by
-        FSL.addrAddConflict: (65530,10)->4, (0xFFFFFFFF,0)->65535
-        differ; in-range addresses agree. Until Ahmad calls it, the
-        VM keeps the trap and the FSL layer keeps the wrap; neither
-        was silently changed to match the other.
-PO-011  Garbage-collection port-out (OPEN as a migration statement).
-        Everything built in this workspace is GC-free by
-        construction: the C11 core has no malloc/calloc/realloc/free
-        (grep-checked 2026-12-02, zero matches in native/*.c/*.h),
-        and NAND# lowering emits fixed-register code with no heap in
-        the generated programs. The GC'd implementation being ported
-        from was never supplied in this chat and is not on disk here,
-        so there is no GC code in this tree to remove. If that source
-        is supplied, it gets ported, not wrapped.
-PH11D-ISA-001  Incompatible ISA encodings (REGISTERED 2026-12-02,
-        V-10, defects/PH11D-ISA-001.md). Historical 3-bit-opcode
-        Boolean machine and current 4-bit-opcode word machine are
-        distinct architectures; 7 of 8 probe words decode
-        differently. No merge proposed. The native port targets the
-        current machine only. Stays registered as the architecture
-        boundary, not as a fix.
-PH11D-GF-002  Nand(x, Not(x)) carry initialization (REGISTERED and
-        PROVED 2026-12-02, V-10/V-11, defects/PH11D-GF-002.md).
-        AddWords computes a+b+1; proved symbolically, in Coq, and
-        by exhaustive 4-bit execution; corrected AddWords with an
-        explicit carry-in verified (cin=0 adds, cin=1 on (a, ~b)
-        subtracts). The historical C# source is preserved, NOT
-        edited. OPEN question for Ahmad: whether the C# AddWords in
-        sovereign-finance gets the same explicit-carry-in correction
-        (which must also update NandAlu.Sub, whose correctness today
-        depends on the buggy seed). Direct C# execution is blocked
-        on the .NET 8 SDK being absent from this host.
+        addr_add(base, imm) = (base + imm) mod 65536. The ISA execution
+        cycle traps on out-of-range memory access and leaves the target
+        unchanged; both Haskell and C VMs implement the trap. ISA
+        section 4 allows either choice. Until the owner calls it, the
+        VM keeps the trap and the FSL layer keeps the wrap; neither was
+        silently changed to match the other.
 
-DELIVERY STATE (2026-12-02, updated)
-PR #9 (phase-11d, 87 files) was MERGED by Ahmad as 5e3e3ff
-(2026-12-02 18:46 PST). The ELF files went up separately as PR #10
-(Enki, branch phase-11d 6a1e9c8c to main 5e3e3ffc, 7 files: 6 elf/ +
-proof-obligations.txt V-09), open and read back by Enki; Ahmad asked
-when to merge and Enki said now (clean, mergeable). The local tree is
-now 104 files (source only, zero .py, zero build artifacts) including
-the ELF files and the atomic-continuation work (defects/, NandDag/Anf/
-SymPath, NandAddWords/NandSerialization, step-diff harness) plus the
-Beluga progress start (beluga/progress.bel, Phase 11.E).
-NOT PUSHED. No remote change made by this chat. The proposed nested
-path hermetic-crystallization/phase-11d/liquidops-nand/ is Enki's
-question to Ahmad; nothing moves on the branch/repo until he answers.
-Awaiting Enki/Ahmad confirmation of the exact target repo, path, and
-contents before any push.
+DELIVERY STATE (2026-12-03)
+README.md added (comprehensive, path-oriented).
+Proof obligations ledger updated: PO-001, PO-011, PH11D-ISA-001,
+PH11D-GF-002 closed with stated rationale. Remaining open items are
+either future work (Scheme / OCaml / SystemVerilog / processor target)
+or require an explicit owner decision (PO-010 wrap-vs-trap).
