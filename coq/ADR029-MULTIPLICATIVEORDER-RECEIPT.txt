@@ -1,0 +1,94 @@
+ADR-029 MODULE 3: MultiplicativeOrder.v — VERIFICATION RECEIPT
+Date: 2026-12-03 ~08:00 PST, this chat (Bot), LOCAL, SANDBOX_ONLY, GitHub DENIED.
+Directive: FINAL CLOSURE DIRECTIVE — ADR PHASEOUT (Ahmad, 2026-12-03 ~07:58 PST).
+No new ADR created. This module is ADR-029's third construction, in
+dependency order after FermatNumbers.v (module 1) and FermatFactorization.v
+(ADR-033, module 2).
+
+FILE
+  ~/workspace/liquidops-nand/coq/MultiplicativeOrder.v
+  163 lines
+  sha256:    974903dedc04595e0bf04bb25b481e2521f2806febf2df78796287c5cb8ad6a0
+  SHA3-512:  bbbbd6a29634a24538c7f3181073f3f293b17869aecc191fb0fa73a220758b4178dc37dd63f83f5bdbda12c3d632f6d83201b91e2497997d3e8e638e2e6ce94f
+  .vo SHA3-512: c9c784552aba1481e3840788ec6844a3fff2ab88c82a1d1f8efaa30458d1b2cbecdce74c99cc289a7c268f704b473b5c18600fbec406ef10a6c8d3a1de7e5316
+  CheckAxMultiplicativeOrder.v sha256: c592469aa8f21f7ff15f542c21a50a69f36298156bcff622399d0b1479ed97d8
+  CheckAxMultiplicativeOrder.v SHA3-512: dcdd3d78c15a8ffdad87c80165d8dd38d2837c7a600241074235c58c1b1c0ed700f8b2f40da07f1d5b2c60e674fec4ede4273e1058d6b66983b942a91bbbeb7d
+  HEADER NOTE 2026-12-03 ~10:1x PST: the SPDX line was normalized from
+  AGPL-3.0-only to the tree's LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+  (comment only; proof content unchanged), and the CheckAx file gained
+  the same header line. The hashes above are the post-header bytes.
+  Pre-header hashes: .v sha256 41a8ef99..., SHA3-512 2b951b2d...;
+  CheckAx sha256 4b6067ad..., SHA3-512 068440bb.... The .vo hash above is
+  from the pre-header build. coqc re-run is PENDING: coqc/coqchk are
+  unavailable on this host after the 2026-12-03 VM replacement. Re-run
+  coqc + coqchk on a Coq 8.18.0 host before treating this receipt as
+  covering the new bytes.
+
+VERIFICATION (all commands run in ~/workspace/liquidops-nand/coq)
+  coqc 8.18.0 MultiplicativeOrder.v — exit 0, zero warnings.
+  coqchk -o MultiplicativeOrder — exit 0 (~62s): "Modules were successfully
+    checked", Axioms: <none>, no type-in-type, no unsafe (co)fixpoints,
+    no assumed positivity.
+  Print Assumptions (CheckAxMultiplicativeOrder.v, coqc exit 0): 6/6
+    "Closed under the global context": ord_dvd_pred, ord_1_iff, ord_gt_1,
+    ord_pow_divides, ord_pow_exact, ord_2_fermat.
+  l0_gate.pl ADMIT MultiplicativeOrder.v — exit 0
+    (gate at ~/workspace/.scratch/mythos-original-four/l0_gate.pl).
+  grep Admitted/Axiom/sorry: 0 matches.
+
+PROVED (6 lemmas)
+  A. ord_dvd_pred — the order of a modulo a prime p divides p - 1
+     (Fermat little theorem + minimality; exponent converted via Z2Nat.id).
+  B. ord_1_iff — (a^1) mod p = 1 iff a mod p = 1.
+     ord_gt_1 — a residue a /= 1 mod p with minimal order d > 0 has d > 1.
+  C. ord_pow_divides — ord(a^k) divides d via (a^k)^e = a^(k*e).
+     ord_pow_exact — the order of a^k exists, is minimal, and equals
+       d / gcd(d,k). Proved via the gcd decomposition d = c1*g, k = c2*g,
+       gcd(c1,c2) = 1 (greatest-divisor argument + cancellation), Gauss's
+       lemma, and divide antisymmetry. No assumed gcd facts beyond the
+       stdlib lemmas Nat.gcd_divide_l/r, Nat.gcd_greatest, Nat.gauss,
+       Nat.divide_1_r, Nat.divide_antisym, Nat.div_mul (all probed before use).
+  D. ord_2_fermat — corollary of FermatFactorization.fermat_order: the
+     order of 2 modulo a prime divisor of F_n is 2^(n+1).
+
+NOT CLAIMED / OPEN
+  The k*2^(n+2)+1 refinement of the Fermat factor form still needs the
+  second supplement to quadratic reciprocity — NOT assumed, NOT proved
+  anywhere (carried from ADR-033).
+  Primality of F_2..F_4 is PepinPrimality.v's job (next after EulerTotient.v).
+
+REMAINING ADR-029 MODULES (dependency order)
+  EulerTotient.v, PepinPrimality.v, FiniteField.v, FermatNTT.v,
+  FermatArithmeticISA.v.
+
+ENVIRONMENT
+  Coq 8.18.0 (reinstalled 2026-12-03 ~07:35-07:42 PST after VM replacement;
+  coq 8.18.0+dfsg-1build2, OCaml 4.14.1). No Python used anywhere in this
+  module: file written with muse.write, edits via muse.edit, all
+  verification via coqc/coqchk/perl.
+  Coq 8.18 pitfalls fixed in this file (for later modules): with Z_scope
+  open, nat literals/products in asserted types need %nat
+  (e.g. Nat.gcd c1 c2 = 1%nat, (w * c)%nat); remember folds Nat.gcd d k
+  in the goal, so a later rewrite <- Eg finds no subterm; in the
+  mul_cancel_l step, rewrite Hw at 1 (not plain rewrite Hw, which
+  rewrites both sides and breaks the goal).
+
+PHASEOUT INVENTORY (recorded 2026-12-03 ~08:00 PST, from AGENTS.md + MEMORY.md
++ recent chats; lanes owned elsewhere are NOT duplicated here)
+  DONE: ADR-013, ADR-018, ADR-019, ADR-020 (Coq part; report owed),
+    ADR-021, ADR-022, ADR-023, ADR-024, ADR-025, ADR-028 (implement-now),
+    ADR-031 (ExactSMT; Twelf residual outstanding — main chat, user
+    ordered "Finish Twelf" 2026-12-03 07:51 PST), ADR-032, ADR-033,
+    ADR-034, ADR-029 modules 1-3 (this receipt).
+  IN FLIGHT ELSEWHERE: ADR-030 stage 3 Codespace dispatch (monitor agent);
+    ADR-035 Church-Chapel (coordinator, Phase 11.E chat); ADR-036
+    cyclotomic (compile-logic chat).
+  THIS CHAT, NEXT: ADR-029 modules 4-6 + ISA (EulerTotient.v next).
+  OWNER DECISION REQUIRED: HAWK-05 (ADR-015/016/026 chain) needs the FH23
+    Lemma 1 statement — Ahmad offered paste-text or authorize
+    reconstruction, unanswered; network is DENIED so the paper cannot be
+    fetched. ADR-021 concrete-file swap HELD (awaits his call). Black-linalg
+    six-file PR push HELD (Ahmad lifts in main chat). HAO PR decision
+    unanswered. ADR-027 residual (polymorphic-kernel refactor +
+    Math003ProcedurePoly.lean compile by this chat) stays PARKED under
+    FERMAT_ONLY until the Fermat chain closes.

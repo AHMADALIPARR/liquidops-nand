@@ -1,0 +1,87 @@
+cabal-version: 2.4
+name: liquidops-nand
+version: 0.1.0.0
+license: AGPL-3.0-only
+build-type: Simple
+
+library
+  exposed-modules:
+      LiquidOps.NAND
+    , LiquidOps.ISA
+    , LiquidOps.Symbolic
+    , LiquidOps.NANDSharp
+    , LiquidOps.FSL
+    , LiquidOps.NandDag
+    , LiquidOps.Anf
+    , LiquidOps.SymPath
+  hs-source-dirs: src
+  build-depends:
+      base >= 4.17 && < 5
+    , array
+    , containers
+    , unordered-containers
+    , hashable
+  default-language: Haskell2010
+  ghc-options: -Wall
+
+executable liquidops-nand-run
+  main-is: Main.hs
+  hs-source-dirs: app
+  build-depends:
+      base >= 4.17 && < 5
+    , liquidops-nand
+  default-language: Haskell2010
+  ghc-options: -Wall
+
+executable nand-isa-run
+  main-is: IsaMain.hs
+  hs-source-dirs: app
+  build-depends:
+      base >= 4.17 && < 5
+    , array
+    , bytestring
+    , liquidops-nand
+  default-language: Haskell2010
+  ghc-options: -Wall
+
+executable nand-sym-run
+  main-is: SymMain.hs
+  hs-source-dirs: app
+  build-depends:
+      base >= 4.17 && < 5
+    , liquidops-nand
+  default-language: Haskell2010
+  ghc-options: -Wall
+
+executable nand-sharp-run
+  main-is: NSharpMain.hs
+  hs-source-dirs: app
+  build-depends:
+      base >= 4.17 && < 5
+    , array
+    , bytestring
+    , directory
+    , liquidops-nand
+  default-language: Haskell2010
+  ghc-options: -Wall
+
+executable nand-defect-run
+  main-is: DefectMain.hs
+  hs-source-dirs: app
+  build-depends:
+      base >= 4.17 && < 5
+    , array
+    , liquidops-nand
+  default-language: Haskell2010
+  ghc-options: -Wall
+
+executable nand-stepdiff-run
+  main-is: StepDiffMain.hs
+  hs-source-dirs: app
+  build-depends:
+      base >= 4.17 && < 5
+    , array
+    , bytestring
+    , liquidops-nand
+  default-language: Haskell2010
+  ghc-options: -Wall

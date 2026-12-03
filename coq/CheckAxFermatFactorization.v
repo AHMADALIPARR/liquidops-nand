@@ -1,0 +1,31 @@
+(* SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001 *)
+Require Import FermatFactorization.
+
+Print Assumptions diff_sq.
+Print Assumptions diff_sq_factor.
+Print Assumptions odd_factor_diff_sq.
+Print Assumptions odd_factor_correspondence.
+Print Assumptions diff_sq_factor_correspondence.
+Print Assumptions is_square_true.
+Print Assumptions fermat_search_sound.
+Print Assumptions fermat_search_finds.
+Print Assumptions fermat_check_half.
+Print Assumptions sqrt_le_half.
+Print Assumptions fermat_search_finds_from.
+Print Assumptions fermat_search_bound.
+Print Assumptions fermat_search_bound_sqrt.
+Print Assumptions divide_pow2.
+Print Assumptions fermat_prime_gt_2.
+Print Assumptions fermat_pow_mod_pred.
+Print Assumptions fermat_pow2_mod.
+Print Assumptions fermat_order.
+Print Assumptions euler_divisibility.
+Print Assumptions fermat_factor_form.
+Print Assumptions fermat_5_factor.
+Print Assumptions fermat_5_composite.
+Print Assumptions prime_727.
+Print Assumptions prime_17449.
+Print Assumptions prime_6700417.
+Print Assumptions small_divisor_641.
+Print Assumptions no_small_divisor_641.
+Print Assumptions prime_641.

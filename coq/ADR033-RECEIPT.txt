@@ -1,0 +1,117 @@
+ADR-033 FERMAT FACTORIZATION — RECEIPT (module 2 of 8 under ADR-029)
+====================================================================
+Received 2026-12-03 ~07:24 PST (Ahmad). Parent ADR-029, default exit 1.
+Priority-lock FERMAT_ONLY. SANDBOX_ONLY, PURE_PERL, GitHub DENIED,
+EVIDENCE_OR_SILENCE. Work dir ~/workspace/liquidops-nand/coq/.
+Imports FermatNumbers.v, NandFermat.v, NandPocklington.v (frozen
+foundation untouched).
+
+MODULE: FermatFactorization.v — DONE 2026-12-03 ~07:46 PST (this chat, LOCAL)
+  516 lines.
+    sha256    c5dd6daab9b632a36ccec284578a390dececda71c9e7cfcf1cb94bd16c4f856b
+    SHA3-512  e4b0c98a89c3e16d3c79680709a9881ef43e532c9107f30080dc853ea1c07b35a74567d8b370707deb490216031fadf6c15f307029ef58dce3a555771ac48929
+    SHA3-512 (.vo) 4c463ef5df6a505dd3a3ef6f1db0d9ef742bba2fe507cbe0b89722ebcdaaf97c9fda8c70d2d53de36d2c9e48504b60ccd543b2258c401db8987df130fcd31faf
+  HEADER NOTE 2026-12-03 ~10:1x PST: the SPDX line was normalized from
+  AGPL-3.0-only to the tree's LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+  (comment only; proof content unchanged). The hashes above are the
+  post-header bytes. The pre-header hashes were sha256 a782e29e... and
+  SHA3-512 17267a40.... The .vo hash above is from the pre-header build.
+  coqc re-run is PENDING: coqc/coqchk are unavailable on this host after
+  the 2026-12-03 VM replacement (no /usr/bin/coqc, no opam switch). Re-run
+  coqc + coqchk on a Coq 8.18.0 host before treating this receipt as
+  covering the new bytes; the verification below covers the pre-header
+  bytes, which differ from the pushed bytes by one comment line only.
+  coqc 8.18.0 exit 0, zero warnings. coqchk -o exit 0, Axioms: <none>,
+  no type-in-type, no unsafe (co)fixpoints, no assumed positivity.
+  Print Assumptions 28/28 "Closed under the global context"
+  (CheckAxFermatFactorization.v, sha256
+  abcd4d9fdd0ef9be12bd11ebf8101898091c383bdb9d5f973f599a88426db753).
+  (Pre-header CheckAx sha256 was 01313776a455d469c4cbddde56d5d025371641e4eec5cbee674de3a732427d00;
+  the CheckAx file gained the SL SPDX header line, comment only.)
+  l0_gate.pl ADMIT FermatFactorization.v, exit 0.
+  Zero Admitted/Axiom/sorry (grep clean).
+
+  PROVED:
+  Section A. Difference of squares and odd factorization.
+  - diff_sq: a^2 - b^2 = (a-b)*(a+b).
+  - diff_sq_factor: s^2 - t^2 = n -> (s-t)*(s+t) = n.
+  - odd_factor_diff_sq: Z.Odd n -> 0 <= n ->
+    exists s t, (s-t)*(s+t) = n /\ 0 <= t.
+  - odd_factor_correspondence: Z.Odd n -> a*b = n ->
+    exists s t, (s-t)*(s+t) = n /\ s-t = a /\ s+t = b.
+    (Forward direction uses that a factor of an odd integer is odd.)
+  - diff_sq_factor_correspondence: the converse direction.
+    (No claim is made that every odd n > 1 factors nontrivially;
+    that would be false for prime n. The correspondence is exact.)
+  Section B. Fermat factorization search.
+  - is_square / fermat_step_check: boolean square test
+    (Z.sqrt x ^ 2 =? x).
+  - fermat_search: bounded search over s, fuel-indexed; returns
+    Some (s-t, s+t) at the first square s^2 - n = t^2.
+  - fermat_search_sound: any returned pair multiplies to n.
+  - fermat_search_finds: if a square is hit at offset j <= k,
+    the search with fuel S k does not return None.
+  - fermat_check_half: for odd n, the check succeeds at s = (n+1)/2
+    (there (s^2 - n) = ((n-1)/2)^2).
+  - sqrt_le_half: Z.sqrt n <= (n+1)/2 for 1 <= n.
+  - fermat_search_finds_from: search from any s <= (n+1)/2 with
+    fuel S (Z.to_nat ((n+1)/2 - s)) finds a witness.
+  - fermat_search_bound: search from 0 with fuel
+    S (Z.to_nat ((n+1)/2)) finds a witness (odd n > 1).
+  - fermat_search_bound_sqrt: same from Z.sqrt n with fuel
+    S (Z.to_nat ((n+1)/2 - Z.sqrt n)).
+  Section C. Fermat prime-divisor order.
+  - divide_pow2: d | 2^n -> exists k <= n, d = 2^k.
+    (Induction on n; even case cancels a factor 2, odd case uses
+    Nat.gauss with gcd(d,2) = 1.)
+  - fermat_prime_gt_2: prime p | F_n -> 2 < p (F_n is odd).
+  - fermat_pow_mod_pred: prime p | F_n ->
+    (2 ^ 2^n) mod p = p - 1.
+  - fermat_pow2_mod: prime p | F_n -> (2 ^ 2^(n+1)) mod p = 1.
+  - fermat_order: prime p | F_n -> the order of 2 mod p is 2^(n+1):
+    exists d, 0 < d /\ 2^d mod p = 1 /\ (forall k, 2^k mod p = 1 ->
+    d | k) /\ d = 2^(n+1).
+    (ord_dvd gives a minimal d; d | 2^(n+1) so d = 2^k by
+    divide_pow2; k = n+1 because d | 2^n would force
+    2^(2^n) mod p = 1, contradicting fermat_pow_mod_pred.)
+  Section D. Euler divisibility and the factor form.
+  - euler_divisibility: prime p | F_n -> (2^(n+1) | p - 1).
+    (Fermat little theorem: 2^(p-1) mod p = 1, so the order
+    2^(n+1) divides p - 1.)
+  - fermat_factor_form: prime p | F_n ->
+    exists k, p = k * 2^(n+1) + 1.
+  Section E. F5 and its prime factors.
+  - fermat_5_factor: F_5 = 641 * 6700417.
+  - fermat_5_composite: ~ prime (F_5) (proper divisor 641).
+  - prime_727: Pocklington, qs = [2;3;11], wit = 5 (a=5 works for
+    all three q; a=2,3,7,11,13 each fail one gcd condition).
+  - prime_17449: Pocklington, q = 727, a = 2.
+  - prime_6700417: Pocklington, q = 17449, a = 3.
+  - small_divisor_641: any divisor m of 641 with 1 < m < 641 has a
+    prime divisor r (or a smaller cofactor's prime divisor r1) with
+    2 <= r <= 25 dividing 641.
+  - no_small_divisor_641: 641 mod d <> 0 for 2 <= d <= 25
+    (forallb check over seq 2 24, by computation).
+  - prime_641: prime_intro + gcd case split + small_divisor_641 +
+    no_small_divisor_641. Pocklington cannot prove this: the only
+    prime divisors of 640 are 2 and 5, F = 10, F^2 = 100 < 641.
+
+  OPEN (recorded, not claimed): the k * 2^(n+2) + 1 refinement of
+  fermat_factor_form needs the second supplement to quadratic
+  reciprocity (2 is a quadratic residue mod p). That supplement is
+  NOT assumed and NOT proved anywhere in this file; the module proves
+  the k * 2^(n+1) + 1 form from the order. This is PepinPrimality.v /
+  FiniteField.v territory.
+  Also NOT claimed: primality of F_2..F_4 (PepinPrimality.v's job).
+
+  ENVIRONMENT NOTE: the VM was replaced since the FermatNumbers run;
+  /usr/bin/coqc was gone. Coq 8.18.0 was reinstalled from Ubuntu
+  noble/universe (apt-get install -y coq, same version as before:
+  8.18.0+dfsg-1build2, OCaml 4.14.1). No Python used anywhere; all
+  edits via muse.edit, all verification via coqc/coqchk/perl.
+
+REMAINING (dependency order): MultiplicativeOrder.v, EulerTotient.v,
+PepinPrimality.v, FiniteField.v, FermatNTT.v, FermatArithmeticISA.v.
+PARKED by this lock: ADR-027 oracle integration verification
+(Math003ProcedurePoly.lean not yet compiled by this chat), ADR-026
+HAWK-05 (Lemma 1 text still missing).

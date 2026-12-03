@@ -1,0 +1,44 @@
+ADR-029 FERMAT MATHEMATICAL EXPANSION — RECEIPT (module 1 of 8)
+================================================================
+Received 2026-12-03 ~07:13 PST (Ahmad). Parent ADR-028, default exit 1.
+Priority-lock FERMAT_ONLY. SANDBOX_ONLY, PURE_PERL, GitHub DENIED,
+EVIDENCE_OR_SILENCE. Work dir ~/workspace/liquidops-nand/coq/.
+Frozen foundation untouched (NandBlackLinalg.v, NandFermat.v,
+NandPocklington.v, all 105 lemmas, FERMAT-TYPECHECK-RECEIPT.txt).
+
+MODULE 1: FermatNumbers.v — DONE 2026-12-03 ~07:2x PST (this chat, LOCAL)
+  164 lines.
+    sha256    df46b130609777c840a77f82f4a7cbe50ff6150330efdbab2c00dbaf49a86b33
+    SHA3-512  47123e221eb56576f12cc32e0c7ccae40a3aed7ca30e896df97c697de47d0f17b3573af48ae4d944624b5c5e466014904e8c542b6d297aaab8c20382e09a0271
+  coqc 8.18.0 exit 0. coqchk -o exit 0, Axioms: <none>.
+  Print Assumptions 18/18 "Closed under the global context"
+  (CheckAxFermatNumbers.v). Zero Admitted/Axiom/sorry (grep clean except
+  the header comment stating it).
+  Definition: fermat n := 2 ^ Z.of_nat (2 ^ n) + 1, in Z (binary).
+  PROVED:
+  - fermat_gt_1: 1 < F_n.
+  - fermat_odd: F_n mod 2 = 1.
+  - zprod_app: zprod (l ++ l') = zprod l * zprod l'.
+  - fermat_prod_succ: prod_{k<S n} F_k = (prod_{k<n} F_k) * F_n.
+  - fermat_step: F_{n+1} - 2 = (F_n - 2) * F_n.
+  - fermat_prod_id: prod_{k<n} F_k = F_n - 2.
+  - zprod_in_divide: In a l -> (a | zprod l).
+  - fermat_coprime_divide: m < n -> (d | F_m) -> (d | F_n) -> (d | 2).
+  - bezout_fermat_pair: b = a*K+2 -> a = 2*J+1 ->
+    (1+K*J)*a + (-J)*b = 1.
+  - fermat_coprime: m < n -> Zis_gcd (F_m) (F_n) 1.
+    (Distinct Fermat numbers are coprime — the classical theorem,
+    proved via the product identity + explicit Bezout coefficients.)
+  - fermat_0..fermat_5: F_0=3, F_1=5, F_2=17, F_3=257, F_4=65537,
+    F_5=4294967297 (all in Z; F_5 by vm_compute, never unary nat).
+  - fermat_0_prime, fermat_1_prime (via prime_3, prime_5).
+  NOT claimed: primality of F_2..F_4 — that is PepinPrimality.v's job
+  (Pepin's test). No fixture substitution: the coprimality theorem is
+  general (all m < n), the values are concrete instances only.
+
+REMAINING (dependency order): FermatFactorization.v,
+MultiplicativeOrder.v, EulerTotient.v, PepinPrimality.v, FiniteField.v,
+FermatNTT.v, FermatArithmeticISA.v.
+PARKED by this lock: ADR-027 oracle integration verification
+(Math003ProcedurePoly.lean not yet compiled by this chat), ADR-026
+HAWK-05 (Lemma 1 text still missing).

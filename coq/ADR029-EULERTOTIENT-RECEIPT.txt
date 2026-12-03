@@ -1,0 +1,73 @@
+ADR-029 FERMAT MATHEMATICAL EXPANSION — MODULE 4 RECEIPT
+EulerTotient.v
+Date: 2026-12-03 ~09:01 PST (this chat, LOCAL)
+Work dir: ~/workspace/liquidops-nand/coq/
+File: EulerTotient.v, 416 lines, 25 lemmas + 3 definitions
+  sha256: f43c3daf1f3e0798996d1ba926b7021e34797780d83d0c7accf0cec6b660ad0c
+  SHA3-512: 6108789bdce778f13f226d37028bf9ab0b82fcccfcd4db6aacebe651fc1c18da934850c73b871ea9d82616eceea26daec635f31e598fd58a4916b1b9d36202a1
+  EulerTotient.vo
+  sha256: 8ecf679f427f03d53089c37f05972fa59dda56ad0c1354413e7d0c9a4fd2b65c
+  SHA3-512: 49d49da4febef07db5d69f6d1451d12d5345793b7f6a0a82fb446092775dd8e292d478a1dcd29fb671a43b4a16ab106807852d63008808fd78ce4a916a32a3d4
+  HEADER NOTE 2026-12-03 ~10:1x PST: the SPDX line was normalized from
+  AGPL-3.0-only to the tree's LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+  (comment only; proof content unchanged), and CheckAxEulerTotient.v
+  gained the same header line (sha256 3aee0680e92e132e0db24ac90d659e0fb79a85d1e08d4bf59cf77436cc3d1ca2).
+  The .v hashes above are the post-header bytes (pre-header: sha256
+  1e7908dc..., SHA3-512 34f89b12...). The .vo hashes above are from the
+  pre-header build. coqc re-run is PENDING: coqc/coqchk are unavailable
+  on this host after the 2026-12-03 VM replacement. Re-run coqc + coqchk
+  on a Coq 8.18.0 host before treating this receipt as covering the new
+  bytes; the verification below covers the pre-header bytes, which differ
+  from the pushed bytes by one comment line only.
+
+Verification (all measured, Coq 8.18.0):
+  coqc EulerTotient.v: exit 0
+  coqchk -o EulerTotient: exit 0 (3m10s), "Modules were successfully checked",
+    Axioms: <none>, no type-in-type, no unsafe (co)fixpoints,
+    no assumed positivity
+  Print Assumptions (CheckAxEulerTotient.v): 27/27 "Closed under the
+    global context" (25 lemmas + in_units/units_nodup counted in the 27)
+  l0_gate.pl ADMIT EulerTotient.v, exit 0
+  grep Admitted/Axiom/sorry: 0 hits
+
+Proved:
+  A. units n (filter gcd = 1 over seq 0 n), phi n (length of units n);
+     in_units, units_nodup, units_bound, units_gcd.
+  B. phi_1 (phi 1 = 1), phi_pos (phi n > 0 for n > 0),
+     gcd_1_iff (gcd = 1 iff every common divisor divides 1),
+     gcd_1_of_prime_lt (gcd k p = 1 for prime p, 0 < k < p, via
+     prime_divisors), phi_prime (phi p = p - 1 for prime p).
+  C. gcd_mul_1 (gcd (a*b) n = 1 from gcd a n = 1 and gcd b n = 1).
+  D. mod_eq_divide_sub (congruence implies divisibility of the
+     difference), mulmod_inj (multiplication by a unit is injective on
+     residues), NoDup_map_on, mulmod_perm (multiplication by a unit
+     permutes the units).
+  E. prod (fold_right mul 1) + prod_nil/cons, map_cons', length_cons',
+     prod_map_mul, prod_mod_map, prod_perm, gcd_prod_1 (the product of
+     the units is coprime to n), pow_pos, mod_cancel,
+     euler_theorem (a^(phi n) = 1 mod n for gcd a n = 1, n > 1).
+  F. ord_dvd_phi (the Z-order of a divides phi n),
+     ord_dvd_pred_phi (the Z-order of a divides p - 1 for prime p,
+     via phi_prime).
+
+Design notes (measured facts about the proofs, not claims):
+  - No Bezout anywhere in the file. gcd_mul_1 goes through gcd_1_iff
+    + Nat.gauss; the permutation goes through NoDup_Permutation_bis
+    (NoDup + inclusion + equal length), so no modular inverse is
+    constructed. phi_prime goes through Znumtheory prime_divisors.
+  - Euler is the permuted-product argument: prod (map (a*.) U) =
+    a^phi * prod U, prod (map ((a*.) mod n) U) = prod U by permutation,
+    then mod_cancel with gcd (prod U) n = 1.
+  - The file works in nat scope (no Open Scope Z_scope); Z appears
+    only in ord_dvd_phi / ord_dvd_pred_phi, converted from nat Euler
+    via Nat2Z.inj_mod / Nat2Z.inj_pow.
+
+Open (recorded, not claimed):
+  - phi multiplicative for coprime m, n (phi (m*n) = phi m * phi n)
+    is NOT proved in this module. It is not needed by the Fermat
+    chain (Pepin needs phi_prime + ord_dvd_phi, both proved here).
+  - phi of prime powers (phi (p^k) = p^k - p^(k-1)) is NOT proved.
+
+Remaining ADR-029: PepinPrimality.v, FiniteField.v, FermatNTT.v,
+FermatArithmeticISA.v.
+Nothing pushed. LOCAL only.

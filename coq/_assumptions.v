@@ -1,0 +1,20 @@
+(* SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001 *)
+Require Import NandDecoding.
+Require Import NandCompleteness.
+Require Import NandTransition.
+Require Import NandInvariant.
+Require Import NandTermination.
+Require Import NandRefinement.
+Print Assumptions decode_encode.
+Print Assumptions encode_decode.
+Print Assumptions decode_encode_decode.
+Print Assumptions decode_canonical.
+Print Assumptions step_rel_functional.
+Print Assumptions step_deterministic.
+Print Assumptions step_wf.
+Print Assumptions exec_wf.
+Print Assumptions refinement_nand.
+Print Assumptions run_stable_after_halt.
+Print Assumptions run_add.
+Print Assumptions halt_after_one_run.
+Print Assumptions nand_complete_2.

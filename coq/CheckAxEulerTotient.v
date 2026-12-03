@@ -1,0 +1,30 @@
+(* SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001 *)
+Require Import EulerTotient.
+
+Print Assumptions in_units.
+Print Assumptions units_nodup.
+Print Assumptions units_bound.
+Print Assumptions units_gcd.
+Print Assumptions phi_1.
+Print Assumptions phi_pos.
+Print Assumptions gcd_1_iff.
+Print Assumptions gcd_1_of_prime_lt.
+Print Assumptions phi_prime.
+Print Assumptions gcd_mul_1.
+Print Assumptions mod_eq_divide_sub.
+Print Assumptions mulmod_inj.
+Print Assumptions NoDup_map_on.
+Print Assumptions mulmod_perm.
+Print Assumptions prod_nil.
+Print Assumptions prod_cons.
+Print Assumptions map_cons'.
+Print Assumptions length_cons'.
+Print Assumptions prod_map_mul.
+Print Assumptions prod_mod_map.
+Print Assumptions prod_perm.
+Print Assumptions gcd_prod_1.
+Print Assumptions pow_pos.
+Print Assumptions mod_cancel.
+Print Assumptions euler_theorem.
+Print Assumptions ord_dvd_phi.
+Print Assumptions ord_dvd_pred_phi.
