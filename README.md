@@ -15,7 +15,7 @@ License: **AGPL-3.0-only** (see `LICENSE`).
 
 ---
 
-## Status (2026-12-02 ledger)
+## Status (ledger updated 2026-12-03)
 
 All items marked **VERIFIED** below have executed evidence recorded in `native/proof-obligations.txt`.
 
@@ -30,10 +30,8 @@ All items marked **VERIFIED** below have executed evidence recorded in `native/p
 | V-07 | C differential on lowered NAND# binaries | 16/16 identical |
 | V-08 | Coq kernel (15 modules) | coqchk pass, zero axioms/sorry |
 | V-09 | Minimal ELF exit(42) | 30/30 |
-| V-10 | Historical defect registration + proofs | REGISTERED + PROVED |
+| V-10 | Historical defect registration + proofs | PROVED + CLOSED |
 | V-11 | AddWords Coq + per-instruction step-diff | 21/21 identical |
-
-Open proof obligations and registered defects are listed at the end of this document and fully documented in `native/proof-obligations.txt` and `defects/`.
 
 ---
 
@@ -145,8 +143,8 @@ liquidops-nand/
 │   └── nandsharp-vm.fsl             # Formal specification language (addr_add etc.)
 │
 ├── defects/
-│   ├── PH11D-ISA-001.md             # Historical 3-bit vs current 4-bit encodings
-│   └── PH11D-GF-002.md              # AddWords carry seed is constantly true
+│   ├── PH11D-ISA-001.md             # Historical 3-bit vs current 4-bit encodings (CLOSED)
+│   └── PH11D-GF-002.md              # AddWords carry seed is constantly true (CLOSED)
 │
 ├── elf/                             # Minimal x86-64 ELF demonstration
 │   ├── build.sh
@@ -211,10 +209,10 @@ cd elf
 ## Key Design Decisions
 
 1. **Two distinct machines**  
-   The historical Boolean machine (3-bit opcode, 5-bit B field, 1-bit state) and the current word machine (4-bit opcode, 4-bit B, Word32/Word16) are deliberately kept separate. No merge is proposed. See `defects/PH11D-ISA-001.md`.
+   The historical Boolean machine (3-bit opcode, 5-bit B field, 1-bit state) and the current word machine (4-bit opcode, 4-bit B, Word32/Word16) are deliberately kept separate. No merge is proposed. See `defects/PH11D-ISA-001.md` (CLOSED as architecture boundary).
 
 2. **Trap on out-of-range memory**  
-   LOAD/STORE trap and leave the target unchanged. The FSL currently specifies modular wrap for `addr_add`; this tension is recorded as open obligation PO-010.
+   LOAD/STORE trap and leave the target unchanged. The FSL currently specifies modular wrap for `addr_add`; this tension remains open as PO-010 and requires an owner call.
 
 3. **Zero-allocation native core**  
    The C11 kernel never allocates. File I/O is confined to the documented loader interface.
@@ -222,28 +220,37 @@ cd elf
 4. **NAND# lowering is register-resident**  
    The current bounded lowering emits only register operations (no Load/Store). Memory-backed arrays are a documented future extension.
 
-5. **Defects are registered, not silently fixed**  
-   PH11D-GF-002 (AddWords computes `a+b+1`) is proved in ANF, exhaustive execution, and Coq. The historical source is preserved; correction is an explicit decision for the owner.
+5. **Defects are registered and proved, not silently fixed**  
+   PH11D-GF-002 (AddWords computes `a+b+1`) is fully proved in ANF, exhaustive execution, and Coq. The historical source is preserved. Any correction in the upstream C# repository is a separate decision outside this tree.
 
 ---
 
-## Open Proof Obligations & Registered Defects
+## Proof Obligations & Defects
 
-Full text lives in `native/proof-obligations.txt`. Summary:
+Full text lives in `native/proof-obligations.txt`.
 
-| ID | Description | Status |
-|----|-------------|--------|
-| PO-001 | R0-invariant harness discrepancy (historical Kani) | OPEN (state invariant now proved in Coq) |
-| PO-003 | Intended processor target / metal ABI | OPEN |
-| PO-004 | Original golden binary images | OPEN (current goldens are spec-derived) |
-| PO-006 | Scheme symbolic reference engine | OPEN |
-| PO-007 | OCaml compiler / netlist path | OPEN |
-| PO-008 | SystemVerilog refinement | OPEN |
-| PO-009 | Separate GFNAND grammar | OPEN (NAND# grammar is supplied) |
-| PO-010 | FSL `addr_add` wrap vs VM trap | OPEN (needs owner call) |
-| PO-011 | GC port-out statement | OPEN (this tree is already GC-free) |
-| PH11D-ISA-001 | Incompatible encodings | REGISTERED |
-| PH11D-GF-002 | AddWords carry seed | REGISTERED + PROVED |
+### Closed (2026-12-03)
+
+| ID | Description | Resolution |
+|----|-------------|------------|
+| PO-001 | R0-invariant harness discrepancy | CLOSED — semantic obligation discharged by Coq (`NandInvariant.v` / MachineWF). Original harness never located. |
+| PO-002 | Rust recovery | CLOSED earlier by owner direction. |
+| PO-005 | Coq kernel cleanliness | CLOSED / VERIFIED. |
+| PO-011 | GC port-out | CLOSED — tree is GC-free by construction. |
+| PH11D-ISA-001 | Incompatible encodings | CLOSED — accepted as architecture boundary; no merge. |
+| PH11D-GF-002 | AddWords carry seed | CLOSED — fully proved; upstream C# decision is out of scope. |
+
+### Still Open
+
+| ID | Description | Notes |
+|----|-------------|-------|
+| PO-003 | Intended processor target / metal ABI | Requires owner decision on target. |
+| PO-004 | Original golden binary images | Current goldens are spec-derived. |
+| PO-006 | Scheme symbolic reference engine | Future work. |
+| PO-007 | OCaml compiler / netlist path | Future work. |
+| PO-008 | SystemVerilog refinement | Future work. |
+| PO-009 | Separate GFNAND grammar | NAND# grammar is supplied and implemented. |
+| PO-010 | FSL `addr_add` wrap vs VM trap | **Needs explicit owner call.** |
 
 ---
 
@@ -251,20 +258,19 @@ Full text lives in `native/proof-obligations.txt`. Summary:
 
 - Current ISA and NAND# grammar were user-supplied in the Phase 11.D chat.
 - Historical encodings recovered from `sovereign-finance` C# ports of earlier Rust sources (sha256 provenance recorded in the defect files).
-- All verification numbers in this README are taken from the executed ledger dated 2026-12-02.
+- All verification numbers in this README are taken from the executed ledger.
 - No Rust, no Python, and no dynamic allocation appear in the admitted runtime paths of this repository.
 
 ---
 
 ## Contributing / Next Steps
 
-Typical work items:
+Highest-value remaining items:
 
-- Resolve PO-010 (wrap vs trap) by owner decision and update either the FSL or the VMs.
-- Decide whether the historical C# `AddWords` receives the explicit-carry-in correction.
-- Extend NAND# lowering with memory-backed arrays.
-- Discharge remaining open POs (Scheme, OCaml, SystemVerilog, processor target).
-- Add a `Makefile` / Cabal test suite integration if desired.
+1. **Resolve PO-010** (wrap vs trap) by owner decision and update either the FSL or the VMs so the two specs agree.
+2. Extend NAND# lowering with memory-backed arrays if desired.
+3. Discharge remaining open POs (Scheme, OCaml, SystemVerilog, processor target) as separate work packages.
+4. Optionally add a `Makefile` / Cabal test-suite integration.
 
 When in doubt, the authoritative sources are:
 
@@ -275,4 +281,4 @@ When in doubt, the authoritative sources are:
 
 ---
 
-*Generated for Phase 11.D consistency. Keep this README in sync with the ledger and the defect records.*
+*Ledger and README synchronized 2026-12-03.*
