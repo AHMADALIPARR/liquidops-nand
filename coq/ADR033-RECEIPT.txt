@@ -15,12 +15,16 @@ MODULE: FermatFactorization.v — DONE 2026-12-03 ~07:46 PST (this chat, LOCAL)
   AGPL-3.0-only to the tree's LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
   (comment only; proof content unchanged). The hashes above are the
   post-header bytes. The pre-header hashes were sha256 a782e29e... and
-  SHA3-512 17267a40.... The .vo hash above is from the pre-header build.
-  coqc re-run is PENDING: coqc/coqchk are unavailable on this host after
-  the 2026-12-03 VM replacement (no /usr/bin/coqc, no opam switch). Re-run
-  coqc + coqchk on a Coq 8.18.0 host before treating this receipt as
-  covering the new bytes; the verification below covers the pre-header
-  bytes, which differ from the pushed bytes by one comment line only.
+  SHA3-512 17267a40....
+  RE-VERIFIED 2026-12-03 ~10:42 PST (this chat): coqc 8.18.0 exit 0 on
+  the post-header bytes; coqchk exit 0, "Modules were successfully
+  checked"; Print Assumptions 28/28 "Closed under the global context";
+  l0_gate.pl ADMIT, exit 0. The fresh .vo SHA3-512 is byte-identical to
+  the pre-header build's (comment-only change does not alter compiled
+  terms), so the .vo hash above stands. Log:
+  ~/workspace/.scratch/fermat-expansion/reverify-headed.log (script
+  reverify-headed.sh). The PENDING note is resolved; this receipt now
+  covers the pushed bytes.
   coqc 8.18.0 exit 0, zero warnings. coqchk -o exit 0, Axioms: <none>,
   no type-in-type, no unsafe (co)fixpoints, no assumed positivity.
   Print Assumptions 28/28 "Closed under the global context"
