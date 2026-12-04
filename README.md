@@ -287,8 +287,8 @@ $$f(x)=\bigoplus_{S\subseteq\{1,\ldots,n\}} c_S\prod_{i\in S}x_i,\qquad c_S\in\m
 
 The reduction rules are $x_i^2=x_i$ and $m+m=0$ for each monomial $m$. For example:
 
-$$\operatorname{NAND}(a,b)=1+ab,$$
-$$\operatorname{NAND}(\operatorname{NAND}(a,b),\operatorname{NAND}(a,b))=ab.$$
+{NAND}(a,b)=1+ab,$$
+{NAND}{NAND}(a,b),\operatorname{NAND}(a,b))=ab.$$
 
 This follows by reducing $1+(1+ab)^2$ in the Boolean ring.
 
