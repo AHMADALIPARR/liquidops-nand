@@ -56,7 +56,7 @@ import Data.Int
 import Data.Word
 import GHC.Generics
 
--- Stub imports — replace with real Language.Fixpoint.Types in production
+-- Stub imports 
 -- import Language.Fixpoint.Types hiding (simplify)
 -- import Language.Fixpoint.Smt.Theories
 
