@@ -484,7 +484,7 @@ Lemma fp_inv_1000000007 : forall a : nat,
 | [`FermatNumbers.v`](coq/FermatNumbers.v) | Fermat numbers $F_n=2^{2^n}+1$ |
 | [`FermatFactorization.v`](coq/FermatFactorization.v) | Factorization of Fermat numbers |
 
-The totient $\varphi(m)$ counts residues coprime to $m$. The multiplicative order $\operatorname{ord}_m(a)$ is the least positive $k$ for which $a^k\equiv1\pmod m$, when $\gcd(a,m)=1$. The order divides every positive exponent giving the identity.
+The totient $\varphi(m)$ counts residues coprime to $m$.
 
 Fermat numbers satisfy the product identity
 
