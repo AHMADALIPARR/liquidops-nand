@@ -285,10 +285,7 @@ For Boolean variables $x_1,\ldots,x_n$, algebraic normal form represents a funct
 
 $$f(x)=\bigoplus_{S\subseteq\{1,\ldots,n\}} c_S\prod_{i\in S}x_i,\qquad c_S\in\mathbb F_2.$$
 
-The reduction rules are $x_i^2=x_i$ and $m+m=0$ for each monomial $m$. For example:
-
-{NAND}(a,b)=1+ab,$$
-{NAND}{NAND}(a,b),\operatorname{NAND}(a,b))=ab.$$
+The reduction rules are $x_i^2=x_i$ and $m+m=0$ for each monomial $m$.
 
 This follows by reducing $1+(1+ab)^2$ in the Boolean ring.
 
